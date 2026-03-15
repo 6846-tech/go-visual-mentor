@@ -1,0 +1,45 @@
+// Code tracer data for: Signals (System & Net)
+// Interactive step-through execution trace
+
+export const steps = [
+  { id: 'package', label: 'package main', desc: 'Entry point package for the executable.', icon: '📦', output: null },
+  { id: 'imports', label: 'import ("fmt", "os", "os/signal", "syscall")', desc: 'os/signal for signal handling, syscall for signal constants (SIGINT, SIGTERM). Like installing a fire alarm system.', icon: '📥', output: null },
+  { id: 'funcmain', label: 'func main()', desc: 'Program starts. We will register to listen for OS signals and handle them gracefully.', icon: '🚪', output: null },
+  { id: 'makesigs', label: 'sigs := make(chan os.Signal, 1)', desc: 'Creates a buffered channel for signals. Buffer of 1 ensures the signal is not lost if we are not ready to receive immediately.', icon: '📬', output: null },
+  { id: 'notify', label: 'signal.Notify(sigs, SIGINT, SIGTERM)', desc: 'Registers to receive SIGINT (Ctrl+C) and SIGTERM (kill command) on our channel. Without this, they would kill the process immediately.', icon: '🔔', output: null },
+  { id: 'makedone', label: 'done := make(chan bool, 1)', desc: 'A synchronization channel to tell main() when signal handling is complete and it is safe to exit.', icon: '📬', output: null },
+  { id: 'goroutine', label: 'go func() { ... }()', desc: 'Launches a goroutine that blocks waiting for a signal. This runs concurrently while main() continues.', icon: '🚀', output: null },
+  { id: 'waitsig', label: 'sig := <-sigs', desc: 'BLOCKS until a signal arrives on the channel. The goroutine just waits here, consuming no CPU.', icon: '⏳', output: null },
+  { id: 'awaiting', label: 'fmt.Println("awaiting signal")', desc: 'Back in main(), this prints while the goroutine waits. The program is now running and listening for signals.', icon: '💬', output: 'awaiting signal' },
+  { id: 'sigrecv', label: 'fmt.Println(sig)', desc: 'User presses Ctrl+C! The signal goroutine receives SIGINT and prints it. A blank line appears first from the terminal.', icon: '💬', output: '\ninterrupt' },
+  { id: 'senddone', label: 'done <- true', desc: 'Signals main() that cleanup is complete by sending true on the done channel.', icon: '📤', output: null },
+  { id: 'waitdone', label: '<-done', desc: 'main() was blocking here, waiting for the signal handler. Now it receives true and continues to exit.', icon: '📥', output: null },
+  { id: 'exiting', label: 'fmt.Println("exiting")', desc: 'Prints the final message. In production, this is where you would close database connections, flush logs, etc.', icon: '💬', output: 'exiting' },
+  { id: 'exit', label: 'program exits', desc: 'Graceful shutdown complete. Signal handling is essential for production services -- clean up resources before terminating.', icon: '✅', output: null },
+];
+
+export const codeLines = [
+  { text: 'package main', stepIdx: 0 },
+  { text: '', stepIdx: -1 },
+  { text: 'import (', stepIdx: 1 },
+  { text: '    "fmt"', stepIdx: 1 },
+  { text: '    "os"', stepIdx: 1 },
+  { text: '    "os/signal"', stepIdx: 1 },
+  { text: '    "syscall"', stepIdx: 1 },
+  { text: ')', stepIdx: 1 },
+  { text: '', stepIdx: -1 },
+  { text: 'func main() {', stepIdx: 2 },
+  { text: '    sigs := make(chan os.Signal, 1)', stepIdx: 3 },
+  { text: '    signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)', stepIdx: 4 },
+  { text: '    done := make(chan bool, 1)', stepIdx: 5 },
+  { text: '    go func() {', stepIdx: 6 },
+  { text: '        sig := <-sigs', stepIdx: 7 },
+  { text: '        fmt.Println()', stepIdx: 9 },
+  { text: '        fmt.Println(sig)', stepIdx: 9 },
+  { text: '        done <- true', stepIdx: 10 },
+  { text: '    }()', stepIdx: 6 },
+  { text: '    fmt.Println("awaiting signal")', stepIdx: 8 },
+  { text: '    <-done', stepIdx: 11 },
+  { text: '    fmt.Println("exiting")', stepIdx: 12 },
+  { text: '}', stepIdx: 13 },
+];

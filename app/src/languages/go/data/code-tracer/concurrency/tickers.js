@@ -1,0 +1,48 @@
+// Code tracer data for: Tickers (Concurrency)
+// Interactive step-through execution trace
+
+export const steps = [
+  { id: 'package', label: 'package main', desc: 'Declares this file belongs to the "main" package -- the entry point for executables.', icon: '📦', output: null },
+  { id: 'import', label: 'import ("fmt" "time")', desc: 'Loads "fmt" for I/O and "time" for ticker functionality.', icon: '📥', output: null },
+  { id: 'funcmain', label: 'func main()', desc: 'Program execution begins here.', icon: '🚪', output: null },
+  { id: 'new-ticker', label: 'ticker := time.NewTicker(500 * time.Millisecond)', desc: 'Creates a ticker that fires every 500ms -- like a metronome. Unlike a timer (fires once), a ticker fires repeatedly at fixed intervals.', icon: '🔔', output: null },
+  { id: 'done-chan', label: 'done := make(chan bool)', desc: 'Creates an unbuffered channel to signal when we want the goroutine to stop. This is a common "done" or "quit" channel pattern.', icon: '📡', output: null },
+  { id: 'goroutine', label: 'go func() { ... }()', desc: 'Launches a goroutine that will listen for ticker ticks in a select loop. The select lets it also respond to the done signal.', icon: '🧵', output: null },
+  { id: 'select-loop', label: 'select { case <-done: ... case t := <-ticker.C: ... }', desc: 'The select statement waits on both channels simultaneously. Whichever channel has a value ready first wins. This is how you combine ticking with cancellation.', icon: '🔀', output: null },
+  { id: 'tick-1', label: 'case t := <-ticker.C (tick 1)', desc: 'First tick at ~500ms. The ticker sends the current time on its .C channel. The goroutine prints it and loops back to select.', icon: '⏰', output: 'Tick at 2024-01-01 00:00:00.5 +0000 UTC' },
+  { id: 'tick-2', label: 'case t := <-ticker.C (tick 2)', desc: 'Second tick at ~1000ms. The ticker keeps firing at regular intervals, making it perfect for polling, heartbeats, or periodic cleanup.', icon: '⏰', output: 'Tick at 2024-01-01 00:00:01.0 +0000 UTC' },
+  { id: 'tick-3', label: 'case t := <-ticker.C (tick 3)', desc: 'Third tick at ~1500ms. After this, the main goroutine will wake up from its Sleep and stop the ticker.', icon: '⏰', output: 'Tick at 2024-01-01 00:00:01.5 +0000 UTC' },
+  { id: 'sleep-done', label: 'time.Sleep(1600 * time.Millisecond)', desc: 'Main goroutine wakes up after 1600ms. Three ticks have occurred (at 500ms, 1000ms, 1500ms). Now we stop the ticker.', icon: '⏳', output: null },
+  { id: 'stop-ticker', label: 'ticker.Stop()', desc: 'Stops the ticker. Important: unlike timers, you MUST call Stop() on tickers to release resources, or they leak. The ticker channel is not closed -- it just stops sending.', icon: '🛑', output: null },
+  { id: 'send-done', label: 'done <- true', desc: 'Sends true on the done channel. The goroutine\'s select picks up this signal and returns, ending the goroutine cleanly.', icon: '📤', output: null },
+  { id: 'print-stopped', label: 'fmt.Println("Ticker stopped")', desc: 'Confirms the ticker has been stopped and the goroutine has been signaled to exit.', icon: '💬', output: 'Ticker stopped' },
+  { id: 'exit', label: 'program exits', desc: 'main() returns. Key pattern: tickers + select + done channel is the idiomatic way to run periodic tasks with clean shutdown in Go.', icon: '✅', output: null },
+];
+
+export const codeLines = [
+  { text: 'package main', stepIdx: 0 },
+  { text: '', stepIdx: -1 },
+  { text: 'import (', stepIdx: 1 },
+  { text: '    "fmt"', stepIdx: 1 },
+  { text: '    "time"', stepIdx: 1 },
+  { text: ')', stepIdx: 1 },
+  { text: '', stepIdx: -1 },
+  { text: 'func main() {', stepIdx: 2 },
+  { text: '    ticker := time.NewTicker(500 * time.Millisecond)', stepIdx: 3 },
+  { text: '    done := make(chan bool)', stepIdx: 4 },
+  { text: '    go func() {', stepIdx: 5 },
+  { text: '        for {', stepIdx: 6 },
+  { text: '            select {', stepIdx: 6 },
+  { text: '            case <-done:', stepIdx: 6 },
+  { text: '                return', stepIdx: 6 },
+  { text: '            case t := <-ticker.C:', stepIdx: 7 },
+  { text: '                fmt.Println("Tick at", t)', stepIdx: 7 },
+  { text: '            }', stepIdx: 6 },
+  { text: '        }', stepIdx: 6 },
+  { text: '    }()', stepIdx: 5 },
+  { text: '    time.Sleep(1600 * time.Millisecond)', stepIdx: 10 },
+  { text: '    ticker.Stop()', stepIdx: 11 },
+  { text: '    done <- true', stepIdx: 12 },
+  { text: '    fmt.Println("Ticker stopped")', stepIdx: 13 },
+  { text: '}', stepIdx: 14 },
+];
