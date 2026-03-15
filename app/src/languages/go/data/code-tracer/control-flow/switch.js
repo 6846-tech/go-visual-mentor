@@ -1,0 +1,45 @@
+// Code tracer data for: Switch (Control Flow)
+// Interactive step-through execution trace
+
+export const steps = [
+  { id: 'package', label: 'package main', desc: 'Declares this file belongs to the "main" package -- the entry point for executables.', icon: '📦', output: null },
+  { id: 'import', label: 'import ("fmt" "time")', desc: 'Loads the "fmt" package for I/O and "time" for clock functions. Parenthesized imports group multiple packages.', icon: '📥', output: null },
+  { id: 'funcmain', label: 'func main()', desc: 'Program execution begins here.', icon: '🚪', output: null },
+  { id: 'assign-i', label: 'i := 2', desc: 'Declares i with value 2. This will be matched against the switch cases.', icon: '📝', output: null },
+  { id: 'switch-i', label: 'switch i', desc: 'Evaluates i (which is 2) and compares it against each case top-to-bottom. Unlike C/Java, Go switch cases do NOT fall through by default -- no "break" needed.', icon: '🔀', output: null },
+  { id: 'case1-skip', label: 'case 1: (skipped)', desc: 'i is 2, not 1. This case does not match, so execution moves to the next case.', icon: '⏭️', output: null },
+  { id: 'case2-match', label: 'case 2: fmt.Println("two")', desc: 'i equals 2 -- match found! Prints "two" and exits the switch. No fallthrough happens unless explicitly requested with the "fallthrough" keyword.', icon: '💬', output: 'two' },
+  { id: 'assign-t', label: 't := time.Now()', desc: 'Gets the current time. This will be used in an expressionless switch.', icon: '🕐', output: null },
+  { id: 'switch-expr', label: 'switch { ... }', desc: 'An expressionless switch -- no value after "switch". Each case is evaluated as a boolean expression. This is a clean alternative to long if/else-if chains.', icon: '🔀', output: null },
+  { id: 'time-check', label: 'case t.Hour() < 12 / default', desc: 'Checks if the current hour is before noon. If true, prints "before noon". Otherwise the default case prints "after noon".', icon: '💬', output: null },
+  { id: 'exit', label: 'program exits', desc: 'main() returns, Go runtime exits with status 0.', icon: '✅', output: null },
+];
+
+export const codeLines = [
+  { text: 'package main', stepIdx: 0 },
+  { text: '', stepIdx: -1 },
+  { text: 'import (', stepIdx: 1 },
+  { text: '    "fmt"', stepIdx: 1 },
+  { text: '    "time"', stepIdx: 1 },
+  { text: ')', stepIdx: 1 },
+  { text: '', stepIdx: -1 },
+  { text: 'func main() {', stepIdx: 2 },
+  { text: '    i := 2', stepIdx: 3 },
+  { text: '    switch i {', stepIdx: 4 },
+  { text: '    case 1:', stepIdx: 5 },
+  { text: '        fmt.Println("one")', stepIdx: 5 },
+  { text: '    case 2:', stepIdx: 6 },
+  { text: '        fmt.Println("two")', stepIdx: 6 },
+  { text: '    case 3:', stepIdx: 6 },
+  { text: '        fmt.Println("three")', stepIdx: 6 },
+  { text: '    }', stepIdx: 6 },
+  { text: '    // Expressionless switch', stepIdx: 7 },
+  { text: '    t := time.Now()', stepIdx: 7 },
+  { text: '    switch {', stepIdx: 8 },
+  { text: '    case t.Hour() < 12:', stepIdx: 9 },
+  { text: '        fmt.Println("before noon")', stepIdx: 9 },
+  { text: '    default:', stepIdx: 9 },
+  { text: '        fmt.Println("after noon")', stepIdx: 9 },
+  { text: '    }', stepIdx: 9 },
+  { text: '}', stepIdx: 10 },
+];

@@ -1,0 +1,47 @@
+// Code tracer data for: Select (Concurrency)
+// Interactive step-through execution trace
+
+export const steps = [
+  { id: 'package', label: 'package main', desc: 'Declares this file belongs to the "main" package -- the entry point for executables.', icon: '📦', output: null },
+  { id: 'import', label: 'import ("fmt", "time")', desc: 'Loads "fmt" for I/O and "time" for delays to simulate async work.', icon: '📥', output: null },
+  { id: 'funcmain', label: 'func main()', desc: 'Program execution begins here on the main goroutine.', icon: '🚪', output: null },
+  { id: 'make-chans', label: 'c1, c2 := make(chan string)', desc: 'Creates two unbuffered channels. Each will receive a value after a different delay, simulating async operations.', icon: '📡', output: null },
+  { id: 'goroutine1', label: 'go func() { Sleep(1s); c1 <- "one" }()', desc: 'Launches goroutine that sends "one" to c1 after 1 second. This simulates a fast operation.', icon: '🚀', output: null },
+  { id: 'goroutine2', label: 'go func() { Sleep(2s); c2 <- "two" }()', desc: 'Launches goroutine that sends "two" to c2 after 2 seconds. This simulates a slower operation.', icon: '🚀', output: null },
+  { id: 'for-loop', label: 'for i := 0; i < 2; i++', desc: 'Loops twice because we expect exactly 2 values (one from each channel). Each iteration uses select to wait.', icon: '🔁', output: null },
+  { id: 'select1', label: 'select { case <-c1, case <-c2 }', desc: 'select blocks until ONE of its cases is ready. Like a phone operator monitoring multiple lines -- answers whichever rings first. After ~1s, c1 is ready first.', icon: '📞', output: null },
+  { id: 'recv1', label: 'case msg1 := <-c1', desc: 'c1 delivers "one" after 1 second. select picks this case because c1 is ready first. If both were ready simultaneously, Go would pick one randomly.', icon: '💬', output: 'Received one' },
+  { id: 'select2', label: 'select { case <-c1, case <-c2 }', desc: 'Second iteration: select blocks again. c1 is already drained, so only c2 can fire. After ~1 more second (2s total), c2 delivers.', icon: '📞', output: null },
+  { id: 'recv2', label: 'case msg2 := <-c2', desc: 'c2 delivers "two" after 2 seconds total. Total execution time is ~2s, not 3s -- the operations ran concurrently.', icon: '💬', output: 'Received two' },
+  { id: 'exit', label: 'program exits', desc: 'main() returns. select is fundamental for multiplexing -- handling multiple channels without dedicated goroutines per channel.', icon: '✅', output: null },
+];
+
+export const codeLines = [
+  { text: 'package main', stepIdx: 0 },
+  { text: '', stepIdx: -1 },
+  { text: 'import (', stepIdx: 1 },
+  { text: '    "fmt"', stepIdx: 1 },
+  { text: '    "time"', stepIdx: 1 },
+  { text: ')', stepIdx: 1 },
+  { text: '', stepIdx: -1 },
+  { text: 'func main() {', stepIdx: 2 },
+  { text: '    c1 := make(chan string)', stepIdx: 3 },
+  { text: '    c2 := make(chan string)', stepIdx: 3 },
+  { text: '    go func() {', stepIdx: 4 },
+  { text: '        time.Sleep(1 * time.Second)', stepIdx: 4 },
+  { text: '        c1 <- "one"', stepIdx: 4 },
+  { text: '    }()', stepIdx: 4 },
+  { text: '    go func() {', stepIdx: 5 },
+  { text: '        time.Sleep(2 * time.Second)', stepIdx: 5 },
+  { text: '        c2 <- "two"', stepIdx: 5 },
+  { text: '    }()', stepIdx: 5 },
+  { text: '    for i := 0; i < 2; i++ {', stepIdx: 6 },
+  { text: '        select {', stepIdx: 7 },
+  { text: '        case msg1 := <-c1:', stepIdx: 8 },
+  { text: '            fmt.Println("Received", msg1)', stepIdx: 8 },
+  { text: '        case msg2 := <-c2:', stepIdx: 10 },
+  { text: '            fmt.Println("Received", msg2)', stepIdx: 10 },
+  { text: '        }', stepIdx: 7 },
+  { text: '    }', stepIdx: 6 },
+  { text: '}', stepIdx: 11 },
+];

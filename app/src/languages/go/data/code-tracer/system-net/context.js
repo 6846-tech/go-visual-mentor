@@ -1,0 +1,47 @@
+// Code tracer data for: Context (System & Net)
+// Interactive step-through execution trace
+
+export const steps = [
+  { id: 'package', label: 'package main', desc: 'Entry point package for the executable.', icon: '📦', output: null },
+  { id: 'imports', label: 'import ("fmt", "net/http", "time")', desc: 'net/http for the server, time for simulating slow work, fmt for output. Context comes from the request.', icon: '📥', output: null },
+  { id: 'hellofunc', label: 'func hello(w, req)', desc: 'HTTP handler function. Each request carries a Context -- like a festival wristband with expiry and cancellation info.', icon: '🔧', output: null },
+  { id: 'getctx', label: 'ctx := req.Context()', desc: 'Extracts the context from the request. This context is cancelled if the client disconnects or the server shuts down.', icon: '🎫', output: null },
+  { id: 'started', label: 'fmt.Println("handler started")', desc: 'Logs that we began handling the request. This prints to the server console, not to the client.', icon: '💬', output: 'handler started' },
+  { id: 'deferended', label: 'defer fmt.Println("handler ended")', desc: 'Deferred -- will print when this handler returns, regardless of whether we completed normally or were cancelled.', icon: '🔒', output: null },
+  { id: 'select', label: 'select { ... }', desc: 'select waits on multiple channels simultaneously. Whichever channel receives first wins. This is the core context pattern.', icon: '🔀', output: null },
+  { id: 'timeout', label: 'case <-time.After(10 * time.Second):', desc: 'If 10 seconds pass without cancellation, the work "completes" and we send the response. This simulates slow processing.', icon: '⏱️', output: null },
+  { id: 'respond', label: 'fmt.Fprintf(w, "hello\\n")', desc: 'Writes "hello" to the client. This only happens if the context was NOT cancelled during the 10-second wait.', icon: '✉️', output: null },
+  { id: 'ctxdone', label: 'case <-ctx.Done():', desc: 'If the client disconnects (Ctrl+C, closes browser), ctx.Done() fires IMMEDIATELY. We skip the slow work and clean up.', icon: '🚫', output: null },
+  { id: 'ctxerr', label: 'fmt.Println("server:", ctx.Err())', desc: 'ctx.Err() tells WHY: context.Canceled (client left) or context.DeadlineExceeded (timeout). Essential for debugging.', icon: '💬', output: 'server: context canceled' },
+  { id: 'funcmain', label: 'func main()', desc: 'Registers the handler and starts the server on port 8090.', icon: '🚪', output: null },
+  { id: 'listen', label: 'http.ListenAndServe(":8090", nil)', desc: 'Server blocks and listens. Context propagation prevents resource waste when clients abandon requests.', icon: '📡', output: null },
+  { id: 'exit', label: 'server runs indefinitely', desc: 'Context is essential in production: it prevents goroutine leaks, respects deadlines, and enables graceful shutdown.', icon: '✅', output: null },
+];
+
+export const codeLines = [
+  { text: 'package main', stepIdx: 0 },
+  { text: '', stepIdx: -1 },
+  { text: 'import (', stepIdx: 1 },
+  { text: '    "fmt"', stepIdx: 1 },
+  { text: '    "net/http"', stepIdx: 1 },
+  { text: '    "time"', stepIdx: 1 },
+  { text: ')', stepIdx: 1 },
+  { text: '', stepIdx: -1 },
+  { text: 'func hello(w http.ResponseWriter, req *http.Request) {', stepIdx: 2 },
+  { text: '    ctx := req.Context()', stepIdx: 3 },
+  { text: '    fmt.Println("handler started")', stepIdx: 4 },
+  { text: '    defer fmt.Println("handler ended")', stepIdx: 5 },
+  { text: '    select {', stepIdx: 6 },
+  { text: '    case <-time.After(10 * time.Second):', stepIdx: 7 },
+  { text: '        fmt.Fprintf(w, "hello\\n")', stepIdx: 8 },
+  { text: '    case <-ctx.Done():', stepIdx: 9 },
+  { text: '        err := ctx.Err()', stepIdx: 10 },
+  { text: '        fmt.Println("server:", err)', stepIdx: 10 },
+  { text: '    }', stepIdx: 6 },
+  { text: '}', stepIdx: 2 },
+  { text: '', stepIdx: -1 },
+  { text: 'func main() {', stepIdx: 11 },
+  { text: '    http.HandleFunc("/hello", hello)', stepIdx: 11 },
+  { text: '    http.ListenAndServe(":8090", nil)', stepIdx: 12 },
+  { text: '}', stepIdx: 13 },
+];
